@@ -4,6 +4,9 @@ namespace App\Providers;
 
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -22,5 +25,7 @@ class AppServiceProvider extends ServiceProvider
     {
         // @rupiah($angka) -> Rp 12.000
         Blade::directive('rupiah', fn (string $expression) => "<?php echo 'Rp '.number_format((int) ({$expression}), 0, ',', '.'); ?>");
+        RateLimiter::for('orders', fn (Request $request) => Limit::perMinutes(10, 30)->by($request->ip())
+    ->response(fn () => back()->withInput()->with('error', 'Terlalu banyak pesanan. Coba lagi beberapa menit lagi.')));
     }
 }

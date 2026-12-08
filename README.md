@@ -61,3 +61,10 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Pesanan pembeli
+
+Di bagian ini aku ngerjain alur checkout sampai pembeli bisa ngecek status pesanannya sendiri.
+
+- **Checkout (`/checkout`):** Setelah item masuk ke keranjang, pembeli buka halaman checkout buat ngisi data pesanan kayak nama pemesan, jenis pesanan (`dine_in` atau `take_away`), nomor meja kalau makan di tempat, metode pembayaran, dan catatan. Pas disubmit, data pesanan, item-itemnya, sama log status awalnya kesimpan ke database, terus keranjang langsung dikosongin.
+- **Pelacakan pesanan (`/pesanan` dan `/pesanan/{order}`):** Setelah checkout beres—atau lewat menu **Pesanan saya**—pembeli bisa lihat halaman detail pesanan lengkap dengan kode pesanan (seperti `SSG-...`), status pesanan terkini, daftar item dan total bayarnya, serta status pembayarannya. Pembeli juga bisa nyari atau buka lagi pesanan yang tercatat.
