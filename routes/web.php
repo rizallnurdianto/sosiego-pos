@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Kasir\AuthController as KasirAuthController;
 use App\Http\Controllers\Kasir\SidebarController;
+use App\Http\Controllers\Kasir\MenuController as KasirMenuController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\MenuCatalogController;
 use Illuminate\Support\Facades\Route;
@@ -26,6 +27,9 @@ Route::prefix('kasir')->name('kasir.')->group(function () {
         Route::post('/sidebar', SidebarController::class)->name('sidebar');
 
         // SEMENTARA, diganti Orang 3
+        Route::patch('/menu/{item}/ketersediaan', [KasirMenuController::class, 'toggleAvailability'])->name('menu.availability');
+        Route::resource('menu', KasirMenuController::class)->except('show')->parameters(['menu' => 'item']);
+        
         Route::get('/', fn () => redirect()->route('kasir.menu.index'))->name('orders.index');
     });
 });
