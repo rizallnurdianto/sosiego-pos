@@ -29,6 +29,23 @@ In addition, [Laracasts](https://laracasts.com) contains thousands of video tuto
 
 You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
 
+## Katalog & keranjang
+
+Pembeli melihat menu per kategori, mencari menu, memilih varian, lalu menyimpannya di keranjang.
+
+| Alamat | Fungsi |
+|---|---|
+| `/` | Daftar menu, cari (`?q=`), filter kategori (`?kategori=`) |
+| `/menu/{slug}` | Detail menu: varian, jumlah, catatan |
+| `/keranjang` | Lihat, ubah jumlah, hapus, kosongkan |
+
+Hal penting:
+- Keranjang disimpan di session, bukan di database.
+- Harga selalu dihitung ulang di server (`MenuItem::priceLines`): (harga dasar + tambahan varian) x jumlah.
+- Menu, varian, dan catatan yang sama digabung menjadi satu baris, maksimal 50.
+
+Data menu awal: `php artisan db:seed`. Tes: `php artisan test`.
+
 ## Contributing
 
 Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
