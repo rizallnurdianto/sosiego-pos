@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Kasir\AuthController as KasirAuthController;
+use App\Http\Controllers\Kasir\SidebarController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\MenuCatalogController;
 use Illuminate\Support\Facades\Route;
@@ -13,3 +15,17 @@ Route::post('/keranjang/{item}', [CartController::class, 'store'])->name('cart.s
 Route::patch('/keranjang/{key}', [CartController::class, 'update'])->name('cart.update');
 Route::delete('/keranjang/{key}', [CartController::class, 'destroy'])->name('cart.destroy');
 Route::delete('/keranjang', [CartController::class, 'clear'])->name('cart.clear');
+
+/* ===================== Kasir (dilindungi PIN) ===================== */
+Route::prefix('kasir')->name('kasir.')->group(function () {
+    Route::get('/login', [KasirAuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [KasirAuthController::class, 'login'])->name('login.store');
+
+    Route::middleware('kasir')->group(function () {
+        Route::post('/logout', [KasirAuthController::class, 'logout'])->name('logout');
+        Route::post('/sidebar', SidebarController::class)->name('sidebar');
+
+        // SEMENTARA, diganti Orang 3
+        Route::get('/', fn () => redirect()->route('kasir.menu.index'))->name('orders.index');
+    });
+});
