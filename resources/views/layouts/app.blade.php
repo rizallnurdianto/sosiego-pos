@@ -24,7 +24,9 @@
             <a class="sg-wordmark" href="{{ route('menu.index') }}">sosiego.</a>
             <nav class="sg-nav" aria-label="Navigasi utama">
                 <a href="{{ route('menu.index') }}" @class(['active' => request()->routeIs('menu.*')])>Menu</a>
-                <a href="{{ route('orders.index') }}" @class(['active' => request()->routeIs('orders.*')])>Pesanan saya</a>
+                @if(Route::has('orders.index'))
+                    <a href="{{ route('orders.index') }}" @class(['active' => request()->routeIs('orders.*')])>Pesanan saya</a>
+                @endif
                 <a href="{{ route('cart.index') }}" @class(['active' => request()->routeIs('cart.*', 'checkout.*')])>
                     Keranjang
                     @if($cartCount)<span class="sg-count tabular">{{ $cartCount }}</span>@endif
@@ -36,7 +38,7 @@
     {{-- MAIN: pesan sukses/error, lalu isi tiap halaman (yield content) --}}
     <main class="container pb-4">
         @if(session('success') || session('error') || $errors->any())
-            <div class="pt-3">@include('layouts.flash')</div>
+            <div class="pt-3">@includeIf('layouts.flash')</div>
         @endif
         @yield('content')
     </main>
