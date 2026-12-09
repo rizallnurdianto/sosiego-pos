@@ -1,0 +1,29 @@
+<?php
+
+namespace Tests\Feature;
+
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class KasirAksesTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected bool $seed = true;
+
+    public function test_tanpa_login_diarahkan_ke_pin(): void
+    {
+        $this->get('/kasir/menu')->assertRedirect(route('kasir.login'));
+    }
+
+    public function test_pin_salah_ditolak(): void
+    {
+        $this->post('/kasir/login', ['pin' => '0000'])->assertSessionHas('error');
+    }
+
+    public function test_pin_benar_bisa_kelola_menu(): void
+    {
+        $this->post('/kasir/login', ['pin' => '1234'])->assertRedirect('/kasir');
+        $this->get('/kasir/menu')->assertOk()->assertSee('Americano');
+    }
+}

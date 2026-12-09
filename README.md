@@ -68,3 +68,37 @@ Di bagian ini aku ngerjain alur checkout sampai pembeli bisa ngecek status pesan
 
 - **Checkout (`/checkout`):** Setelah item masuk ke keranjang, pembeli buka halaman checkout buat ngisi data pesanan kayak nama pemesan, jenis pesanan (`dine_in` atau `take_away`), nomor meja kalau makan di tempat, metode pembayaran, dan catatan. Pas disubmit, data pesanan, item-itemnya, sama log status awalnya kesimpan ke database, terus keranjang langsung dikosongin.
 - **Pelacakan pesanan (`/pesanan` dan `/pesanan/{order}`):** Setelah checkout beres—atau lewat menu **Pesanan saya**—pembeli bisa lihat halaman detail pesanan lengkap dengan kode pesanan (seperti `SSG-...`), status pesanan terkini, daftar item dan total bayarnya, serta status pembayarannya. Pembeli juga bisa nyari atau buka lagi pesanan yang tercatat.
+
+## Admin kasir
+
+Area kasir ada di `/kasir` dan dilindungi PIN. Pembeli tidak bisa membukanya tanpa PIN.
+
+### Login pakai PIN
+1. Buka `http://localhost:8000/kasir/login`.
+2. Masukkan PIN. Bawaannya `1234`, bisa diganti lewat `KASIR_PIN` di file `.env`.
+3. Kalau PIN benar, kasir masuk dan tetap login selama 12 jam (atur lewat `KASIR_SESSION_HOURS` di `.env`).
+4. Tombol keluar ada di sidebar. Saat keluar, sesi kasir dan keranjang POS ikut dihapus.
+
+Kalau PIN salah, muncul pesan error. Percobaan login dibatasi maksimal 10 kali per 15 menit dari satu alamat IP. Kalau terlewat, kasir harus menunggu 15 menit.
+
+Semua halaman kasir dijaga oleh middleware `kasir`. Kalau belum login, kasir otomatis diarahkan ke halaman PIN.
+
+### Kelola menu
+Buka menu **Menu** di sidebar (`/kasir/menu`). Di sini kasir bisa:
+- **Tambah menu**: isi nama, kategori, harga, dan varian kalau ada. Data dicek dulu oleh `StoreMenuItemRequest`.
+- **Ubah menu**: klik tombol ubah pada menu yang dipilih. Pengecekan data memakai `UpdateMenuItemRequest`.
+- **Hapus menu**: menu hilang dari daftar. Riwayat pesanan lama tetap aman, karena nama dan harga sudah disalin ke setiap pesanan saat dibuat.
+- **Tandai habis atau tersedia**: lewat tombol ketersediaan. Menu yang ditandai habis tidak bisa dipesan pembeli.
+
+### Riwayat transaksi
+Buka menu **Transaksi** di sidebar (`/kasir/transaksi`).
+- Halaman ini menampilkan transaksi **per hari**. Bawaannya hari ini, tanggal lain bisa dipilih (tidak bisa memilih tanggal yang belum terjadi).
+- Di atas daftar ada ringkasan: jumlah transaksi, total uang masuk, dan rincian tunai dan non-tunai.
+- Transaksi yang dibatalkan tetap tampil, tapi **tidak dihitung** di ringkasan.
+- Klik salah satu transaksi untuk membuka **struk**. Halaman struk siap dicetak dengan `Ctrl + P`.
+
+### Tes
+Tes akses kasir ada di `tests/Feature/KasirAksesTest.php`. Isinya mengecek bahwa halaman kasir tidak bisa dibuka tanpa login, PIN yang salah ditolak, dan PIN yang benar bisa membuka halaman kelola menu. Jalankan dengan:
+```bash
+php artisan test
+```
