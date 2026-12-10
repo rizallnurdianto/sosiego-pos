@@ -9,6 +9,8 @@ use App\Http\Controllers\MenuCatalogController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CustomerOrderController;
+use App\Http\Controllers\Kasir\OrderController as KasirOrderController;
+use App\Http\Controllers\Kasir\PosController;
 
 /* ===================== Pembeli ===================== */
 Route::get('/', [MenuCatalogController::class, 'index'])->name('menu.index');
@@ -33,8 +35,19 @@ Route::prefix('kasir')->name('kasir.')->group(function () {
     Route::post('/login', [KasirAuthController::class, 'login'])->middleware('throttle:kasir-login')->name('login.store');
 
     Route::middleware('kasir')->group(function () {
-        Route::post('/logout', [KasirAuthController::class, 'logout'])->name('logout');
-        Route::post('/sidebar', SidebarController::class)->name('sidebar');
+        Route::get('/', [KasirOrderController::class, 'index'])->name('orders.index');
+        Route::get('/pesanan/{order}/bayar', [KasirOrderController::class, 'payForm'])->name('orders.pay');
+        Route::post('/pesanan/{order}/bayar', [KasirOrderController::class, 'pay'])->name('orders.pay.store');
+        Route::patch('/pesanan/{order}/status', [KasirOrderController::class, 'updateStatus'])->name('orders.status');
+
+        Route::get('/pos', [PosController::class, 'index'])->name('pos.index');
+        Route::get('/pos/menu/{item}', [PosController::class, 'show'])->name('pos.show');
+        Route::post('/pos/keranjang/{item}', [PosController::class, 'store'])->name('pos.cart.store');
+        Route::patch('/pos/keranjang/{key}', [PosController::class, 'update'])->name('pos.cart.update');
+        Route::delete('/pos/keranjang/{key}', [PosController::class, 'destroy'])->name('pos.cart.destroy');
+        Route::delete('/pos/keranjang', [PosController::class, 'clear'])->name('pos.cart.clear');
+        Route::get('/pos/bayar', [PosController::class, 'payForm'])->name('pos.pay');
+        Route::post('/pos/bayar', [PosController::class, 'checkout'])->name('pos.checkout');
 
         // SEMENTARA, diganti Orang 3
         Route::get('/', fn () => redirect()->route('kasir.menu.index'))->name('orders.index');
