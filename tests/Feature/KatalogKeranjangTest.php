@@ -10,7 +10,12 @@ class KatalogKeranjangTest extends TestCase
 {
     use RefreshDatabase; // database tes dikosongkan tiap tes
 
-    protected bool $seed = true; // isi dengan menu dari seeder
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(\Database\Seeders\MenuSeeder::class);
+    }
+
 
     public function test_halaman_menu_tampil(): void
     {

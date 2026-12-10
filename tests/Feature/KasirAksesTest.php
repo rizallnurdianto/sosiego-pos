@@ -9,7 +9,12 @@ class KasirAksesTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected bool $seed = true;
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(\Database\Seeders\MenuSeeder::class);
+    }
+
 
     public function test_tanpa_login_diarahkan_ke_pin(): void
     {
