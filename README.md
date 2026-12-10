@@ -102,3 +102,11 @@ Tes akses kasir ada di `tests/Feature/KasirAksesTest.php`. Isinya mengecek bahwa
 ```bash
 php artisan test
 ```
+
+## Kasir & POS
+
+Kasir masuk lewat `/kasir/login` dengan PIN. Setelah masuk, halaman utama kasir menampilkan daftar pesanan yang dibuat pembeli.
+
+Pesanan masuk dan pembayaran. Kasir membuka satu pesanan, memilih pembayaran (tunai atau QRIS), lalu mengonfirmasinya. Setelah itu kasir mengubah status pesanan sesuai tahapnya, misalnya sedang diproses, siap, atau selesai. Pesanan juga bisa dibatalkan.
+
+POS (Kasir). Dipakai untuk penjualan langsung di tempat tanpa lewat pembeli. Kasir memilih menu, mengatur jumlah dan varian di keranjang POS, lalu membayar. Transaksi yang selesai tercatat di riwayat transaksi.
