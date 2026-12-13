@@ -4,6 +4,7 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CustomerOrderController;
 use App\Http\Controllers\Kasir\AuthController as KasirAuthController;
+use App\Http\Controllers\Kasir\CategoryController;
 use App\Http\Controllers\Kasir\MenuController as KasirMenuController;
 use App\Http\Controllers\Kasir\OrderController as KasirOrderController;
 use App\Http\Controllers\Kasir\PosController;
@@ -57,6 +58,12 @@ Route::prefix('kasir')->name('kasir.')->group(function () {
         // Kelola menu
         Route::patch('/menu/{item}/ketersediaan', [KasirMenuController::class, 'toggleAvailability'])->name('menu.availability');
         Route::resource('menu', KasirMenuController::class)->except('show')->parameters(['menu' => 'item']);
+
+        // Kelola kategori
+        Route::resource('kategori', CategoryController::class)
+            ->names('categories')
+            ->parameters(['kategori' => 'category'])
+            ->except('show');
 
         // Riwayat transaksi
         Route::get('/transaksi', [TransactionController::class, 'index'])->name('transactions.index');
