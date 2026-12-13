@@ -24,6 +24,7 @@
                 ['kasir.pos.index', 'kasir.pos.*', 'Kasir (POS)'],
                 ['kasir.transactions.index', 'kasir.transactions.*', 'Transaksi'],
                 ['kasir.menu.index', 'kasir.menu.*', 'Menu & harga'],
+                ['kasir.categories.index', 'kasir.categories.*', 'Kategori'],
             ] as [$route, $active, $label])
             @continue(! Route::has($route))
                 <a href="{{ route($route) }}" @class(['sg-sidelink', 'active' => request()->routeIs($active)])>{{ $label }}</a>
