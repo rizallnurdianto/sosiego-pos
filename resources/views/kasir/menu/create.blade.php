@@ -7,7 +7,7 @@
 @endsection
 
 @section('content')
-    <form method="POST" action="{{ route('kasir.menu.store') }}" style="max-width:56rem">
+    <form method="POST" action="{{ route('kasir.menu.store') }}" enctype="multipart/form-data" style="max-width:56rem">
         @csrf
         @include('kasir.menu._form')
         <div class="d-flex justify-content-end gap-2">

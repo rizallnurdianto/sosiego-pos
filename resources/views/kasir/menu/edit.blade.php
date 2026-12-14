@@ -8,7 +8,7 @@
 
 @section('content')
     <div style="max-width:56rem">
-        <form method="POST" action="{{ route('kasir.menu.update', $item) }}">
+        <form method="POST" action="{{ route('kasir.menu.update', $item) }}" enctype="multipart/form-data">
             @csrf @method('PUT')
             @include('kasir.menu._form')
             <div class="d-flex justify-content-end gap-2 mb-4">
