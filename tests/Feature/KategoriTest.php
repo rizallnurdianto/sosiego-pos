@@ -51,14 +51,15 @@ class KategoriTest extends TestCase
         $this->assertSame(range(1, 7), Category::orderBy('sort')->pluck('sort')->map(fn ($s) => (int) $s)->all());
     }
 
-    public function test_validasi_dan_hapus_ditolak(): void
+    public function test_validasi_dan_hapus_beserta_menu(): void
     {
         $this->post('/kasir/login', ['pin' => '1234']);
 
         $this->post('/kasir/kategori', ['name' => '', 'sort' => 1])->assertSessionHasErrors('name');
 
         $coffee = Category::where('slug', 'coffee')->firstOrFail();
-        $this->delete("/kasir/kategori/{$coffee->id}")->assertSessionHas('error');
-        $this->assertDatabaseHas('categories', ['id' => $coffee->id]);
+        $this->delete("/kasir/kategori/{$coffee->id}")->assertSessionHas('success');
+        $this->assertDatabaseMissing('categories', ['id' => $coffee->id]);
+        $this->assertDatabaseMissing('menu_items', ['category_id' => $coffee->id]);
     }
 }

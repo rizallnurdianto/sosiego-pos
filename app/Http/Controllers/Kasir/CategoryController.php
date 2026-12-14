@@ -55,19 +55,22 @@ class CategoryController extends Controller
         return redirect()->route('kasir.categories.index')->with('success', 'Kategori disimpan.');
     }
 
-    // DELETE: ditolak kalau kategori masih punya menu
+    // DELETE: menu di dalam kategori ikut terhapus (varian ikut lewat cascade di database).
+    // Riwayat pesanan & transaksi tetap ada.
     public function destroy(Category $category)
     {
-        if ($category->items()->exists()) {
-            return back()->with('error', 'Kategori masih punya menu, tidak bisa dihapus.');
-        }
-
-        DB::transaction(function () use ($category) {
+        $count = DB::transaction(function () use ($category) {
+            $count = $category->items()->count();
+            $category->items()->delete();
             $category->delete();
             $this->reorder();
+
+            return $count;
         });
 
-        return redirect()->route('kasir.categories.index')->with('success', 'Kategori dihapus.');
+        $message = $count ? "Kategori beserta {$count} menu dihapus." : 'Kategori dihapus.';
+
+        return redirect()->route('kasir.categories.index')->with('success', $message);
     }
 
     // Nomor urutan selalu 1, 2, 3, ... tanpa kembar.

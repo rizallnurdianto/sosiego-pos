@@ -17,13 +17,12 @@ class MenuCatalogController extends Controller
         return 'cart';
     }
 
-    /** Daftar menu + cari (?q=) + filter kategori (?kategori=) + ringkasan keranjang. */
+    /** Daftar menu + cari (?q=) + filter kategori (?kategori=). */
     public function index(Request $request): View
     {
         return view('menu.index', [
             'categories' => $this->menuCatalog($request),
             'allCategories' => Category::orderBy('sort')->orderBy('id')->get(),
-            'cart' => $this->cartData($request),
         ]);
     }
 

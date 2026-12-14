@@ -1,112 +1,150 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Sosiego
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi pemesanan dan kasir untuk kedai kopi Sosiego. Pembeli memesan lewat web tanpa perlu membuat akun, lalu membayar tunai di kasir atau lewat QRIS. Kasir menerima pembayaran dan memproses pesanan.
 
-## About Laravel
+Lokasi: Plaza Soedirman, Cilacap. Buka setiap hari pukul 16.00 sampai 00.00.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Daftar isi
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- [Fitur](#fitur)
+- [Teknologi](#teknologi)
+- [Cara menjalankan](#cara-menjalankan)
+- [Katalog dan keranjang](#katalog-dan-keranjang)
+- [Pesanan pembeli](#pesanan-pembeli)
+- [Admin kasir](#admin-kasir)
+- [Kasir dan POS](#kasir-dan-pos)
+- [Kategori menu](#kategori-menu)
+- [REST API](#rest-api)
+- [Tes](#tes)
+- [Pembagian tugas](#pembagian-tugas)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Fitur
 
-## Learning Laravel
+| Pembeli | Kasir |
+|---|---|
+| Melihat, mencari, dan menyaring menu | Login dengan PIN |
+| Memilih varian dan mengisi keranjang | Menerima pesanan dan pembayaran |
+| Checkout (makan di tempat atau bawa pulang) | Penjualan langsung (POS) |
+| Melacak status pesanan | Mengelola menu dan kategori |
+| | Riwayat transaksi dan struk |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Teknologi
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- PHP 8.3 atau lebih baru
+- Laravel 13
+- Blade dan Bootstrap 5
+- SQLite (bawaan) atau MySQL
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Cara menjalankan
 
-## Katalog & keranjang
+```bash
+git clone https://github.com/rizallnurdianto/Sosiego.git
+cd Sosiego
+composer setup
+php artisan db:seed
+php artisan serve
+```
 
-Pembeli melihat menu per kategori, mencari menu, memilih varian, lalu menyimpannya di keranjang.
+Buka `http://localhost:8000` untuk halaman pembeli, dan `http://localhost:8000/kasir` untuk halaman kasir.
+
+Untuk memakai MySQL, buat database kosong, lalu ubah `.env`:
+
+```
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=sosiego
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Setelah itu jalankan `php artisan migrate --seed`.
+
+| Pengaturan di `.env` | Fungsi | Bawaan |
+|---|---|---|
+| `KASIR_PIN` | PIN kasir | `1234` |
+| `KASIR_SESSION_HOURS` | Lama sesi login kasir (jam) | `12` |
+| `APP_TIMEZONE` | Zona waktu | `Asia/Jakarta` |
+
+Ganti PIN bawaan sebelum aplikasi dipakai sungguhan.
+
+## Katalog dan keranjang
 
 | Alamat | Fungsi |
 |---|---|
-| `/` | Daftar menu, cari (`?q=`), filter kategori (`?kategori=`) |
+| `/` | Daftar menu, cari (`?q=`), saring kategori (`?kategori=`) |
 | `/menu/{slug}` | Detail menu: varian, jumlah, catatan |
-| `/keranjang` | Lihat, ubah jumlah, hapus, kosongkan |
+| `/keranjang` | Lihat, ubah jumlah, hapus, dan kosongkan |
 
-Hal penting:
 - Keranjang disimpan di session, bukan di database.
 - Harga selalu dihitung ulang di server (`MenuItem::priceLines`): (harga dasar + tambahan varian) x jumlah.
 - Menu, varian, dan catatan yang sama digabung menjadi satu baris, maksimal 50.
-
-Data menu awal: `php artisan db:seed`. Tes: `php artisan test`.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- Foto menu ada di `public/images/menu/` dengan nama file sesuai slug menu. Pasang dengan `php artisan db:seed --class=MenuImageSeeder`.
 
 ## Pesanan pembeli
 
-Di bagian ini aku ngerjain alur checkout sampai pembeli bisa ngecek status pesanannya sendiri.
-
-- **Checkout (`/checkout`):** Setelah item masuk ke keranjang, pembeli buka halaman checkout buat ngisi data pesanan kayak nama pemesan, jenis pesanan (`dine_in` atau `take_away`), nomor meja kalau makan di tempat, metode pembayaran, dan catatan. Pas disubmit, data pesanan, item-itemnya, sama log status awalnya kesimpan ke database, terus keranjang langsung dikosongin.
-- **Pelacakan pesanan (`/pesanan` dan `/pesanan/{order}`):** Setelah checkout beres—atau lewat menu **Pesanan saya**—pembeli bisa lihat halaman detail pesanan lengkap dengan kode pesanan (seperti `SSG-...`), status pesanan terkini, daftar item dan total bayarnya, serta status pembayarannya. Pembeli juga bisa nyari atau buka lagi pesanan yang tercatat.
+- **Checkout (`/checkout`):** pembeli mengisi nama, jenis pesanan (makan di tempat atau bawa pulang), nomor meja (untuk makan di tempat, supaya pesanan bisa diantar ke meja), metode pembayaran, dan catatan. Saat dikirim, pesanan, rinciannya, dan log status awal disimpan, lalu keranjang dikosongkan.
+- **Pelacakan (`/pesanan` dan `/pesanan/{kode}`):** pembeli melihat kode pesanan (`SSG-...`), status terkini, daftar item, total, dan status pembayaran. Pesanan juga bisa dicari memakai kodenya.
 
 ## Admin kasir
 
-Area kasir ada di `/kasir` dan dilindungi PIN. Pembeli tidak bisa membukanya tanpa PIN.
+Semua halaman kasir dijaga middleware `kasir`. Tanpa login, pengunjung diarahkan ke halaman PIN.
 
-### Login pakai PIN
-1. Buka `http://localhost:8000/kasir/login`.
-2. Masukkan PIN. Bawaannya `1234`, bisa diganti lewat `KASIR_PIN` di file `.env`.
-3. Kalau PIN benar, kasir masuk dan tetap login selama 12 jam (atur lewat `KASIR_SESSION_HOURS` di `.env`).
-4. Tombol keluar ada di sidebar. Saat keluar, sesi kasir dan keranjang POS ikut dihapus.
+**Login**
 
-Kalau PIN salah, muncul pesan error. Percobaan login dibatasi maksimal 10 kali per 15 menit dari satu alamat IP. Kalau terlewat, kasir harus menunggu 15 menit.
+- Buka `/kasir/login` dan masukkan PIN.
+- Percobaan login dibatasi 10 kali per 15 menit dari satu alamat IP.
+- Saat keluar, sesi kasir dan keranjang POS ikut dihapus.
 
-Semua halaman kasir dijaga oleh middleware `kasir`. Kalau belum login, kasir otomatis diarahkan ke halaman PIN.
+**Kelola menu (`/kasir/menu`)**
 
-### Kelola menu
-Buka menu **Menu** di sidebar (`/kasir/menu`). Di sini kasir bisa:
-- **Tambah menu**: isi nama, kategori, harga, dan varian kalau ada. Data dicek dulu oleh `StoreMenuItemRequest`.
-- **Ubah menu**: klik tombol ubah pada menu yang dipilih. Pengecekan data memakai `UpdateMenuItemRequest`.
-- **Hapus menu**: menu hilang dari daftar. Riwayat pesanan lama tetap aman, karena nama dan harga sudah disalin ke setiap pesanan saat dibuat.
-- **Tandai habis atau tersedia**: lewat tombol ketersediaan. Menu yang ditandai habis tidak bisa dipesan pembeli.
+- Tambah dan ubah menu beserta variannya.
+- Hapus menu. Riwayat pesanan lama tetap ada, karena nama dan harga disalin ke setiap pesanan.
+- Tandai menu habis atau tersedia.
 
-### Riwayat transaksi
-Buka menu **Transaksi** di sidebar (`/kasir/transaksi`).
-- Halaman ini menampilkan transaksi **per hari**. Bawaannya hari ini, tanggal lain bisa dipilih (tidak bisa memilih tanggal yang belum terjadi).
-- Di atas daftar ada ringkasan: jumlah transaksi, total uang masuk, dan rincian tunai dan non-tunai.
-- Transaksi yang dibatalkan tetap tampil, tapi **tidak dihitung** di ringkasan.
-- Klik salah satu transaksi untuk membuka **struk**. Halaman struk siap dicetak dengan `Ctrl + P`.
+**Riwayat transaksi (`/kasir/transaksi`)**
 
-### Tes
-Tes akses kasir ada di `tests/Feature/KasirAksesTest.php`. Isinya mengecek bahwa halaman kasir tidak bisa dibuka tanpa login, PIN yang salah ditolak, dan PIN yang benar bisa membuka halaman kelola menu. Jalankan dengan:
+- Ditampilkan per hari, beserta ringkasan jumlah transaksi, total, tunai, dan non-tunai.
+- Transaksi yang dibatalkan tetap tampil, tetapi tidak dihitung dalam ringkasan.
+- Setiap transaksi punya struk yang siap dicetak.
+
+## Kasir dan POS
+
+- **Pesanan masuk (`/kasir`):** pesanan ditampilkan per status, yaitu Baru, Diproses, Selesai, dan Dibatalkan.
+- **Pembayaran:** tunai (dengan hitungan kembalian) atau QRIS.
+- **POS (`/kasir/pos`):** penjualan langsung di tempat. Transaksinya langsung tercatat di riwayat.
+
+## Kategori menu
+
+Dikelola di `/kasir/kategori`.
+
+- Tambah, lihat, ubah, dan hapus kategori.
+- Nomor urutan tidak pernah kembar. Kategori lain bergeser otomatis.
+- **Menghapus kategori juga menghapus semua menu di dalamnya.** Riwayat pesanan dan transaksi tetap tersimpan.
+- Validasi server: nama wajib dan unik (maksimal 50 karakter), catatan maksimal 150 karakter, urutan 1 sampai 1000.
+
+## REST API
+
+Hanya `GET`, hasilnya JSON.
+
+| Alamat | Hasil |
+|---|---|
+| `/api/categories` | Semua kategori beserta jumlah menunya |
+| `/api/categories/{id}` | Satu kategori beserta menunya, atau 404 |
+
+## Tes
+
 ```bash
 php artisan test
 ```
 
-## Kasir & POS
+Tes memakai database SQLite di memori (diatur di `phpunit.xml`). Jangan arahkan tes ke database asli, karena isinya akan dikosongkan.
 
-Kasir masuk lewat `/kasir/login` dengan PIN. Setelah masuk, halaman utama kasir menampilkan daftar pesanan yang dibuat pembeli.
+## Pembagian tugas
 
-Pesanan masuk dan pembayaran. Kasir membuka satu pesanan, memilih pembayaran (tunai atau QRIS), lalu mengonfirmasinya. Setelah itu kasir mengubah status pesanan sesuai tahapnya, misalnya sedang diproses, siap, atau selesai. Pesanan juga bisa dibatalkan.
-
-POS (Kasir). Dipakai untuk penjualan langsung di tempat tanpa lewat pembeli. Kasir memilih menu, mengatur jumlah dan varian di keranjang POS, lalu membayar. Transaksi yang selesai tercatat di riwayat transaksi.
+| Anggota | Bagian |
+|---|---|
+| Rizal Nurdianto | Katalog, keranjang, dan kategori menu |
+| Aditya Atha Maulana | Checkout dan pesanan pembeli |
+| Farrel Panji Baskoro | Pesanan masuk, pembayaran, dan POS |
+| Fahmi Ihfa Khairiyah | Login kasir, kelola menu, dan riwayat transaksi |
