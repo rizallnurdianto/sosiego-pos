@@ -14,6 +14,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['kasir' => \App\Http\Middleware\KasirMiddleware::class]);
+
+        // Di balik proxy Vercel: percayai header HTTPS agar URL asset tidak jadi http
+        $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

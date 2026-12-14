@@ -1,0 +1,35 @@
+FROM php:8.4-apache
+
+RUN docker-php-ext-install pdo_mysql opcache \
+    && a2enmod rewrite
+RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+
+RUN apt-get update && apt-get install -y --no-install-recommends unzip && rm -rf /var/lib/apt/lists/*
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+# Filesystem Vercel hanya bisa ditulis di /tmp
+ENV PORT=80 \
+    APACHE_RUN_DIR=/tmp \
+    APACHE_LOCK_DIR=/tmp \
+    APACHE_PID_FILE=/tmp/apache2.pid \
+    VIEW_COMPILED_PATH=/tmp/views \
+    LOG_CHANNEL=stderr
+
+# Laravel dilayani dari folder public/
+RUN echo 'Listen ${PORT}' > /etc/apache2/ports.conf \
+    && printf '%s\n' \
+    'ServerName localhost' \
+    '<VirtualHost *:${PORT}>' \
+    '    DocumentRoot /var/www/html/public' \
+    '    <Directory /var/www/html/public>' \
+    '        AllowOverride All' \
+    '        Require all granted' \
+    '    </Directory>' \
+    '</VirtualHost>' \
+    > /etc/apache2/sites-available/000-default.conf
+
+WORKDIR /var/www/html
+COPY . .
+RUN composer install --no-dev --optimize-autoloader --no-interaction
+
+EXPOSE 80

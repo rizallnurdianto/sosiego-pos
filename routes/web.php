@@ -11,6 +11,7 @@ use App\Http\Controllers\Kasir\PosController;
 use App\Http\Controllers\Kasir\SidebarController;
 use App\Http\Controllers\Kasir\TransactionController;
 use App\Http\Controllers\MenuCatalogController;
+use App\Http\Controllers\MenuPhotoController;
 use Illuminate\Support\Facades\Route;
 
 /* ===================== Pembeli ===================== */
@@ -29,6 +30,9 @@ Route::get('/pesanan', [CustomerOrderController::class, 'index'])->name('orders.
 Route::post('/pesanan/cari', [CustomerOrderController::class, 'lookup'])->name('orders.lookup');
 Route::get('/pesanan/{order}', [CustomerOrderController::class, 'show'])->name('orders.show');
 Route::delete('/pesanan/{order}', [CustomerOrderController::class, 'forget'])->name('orders.forget');
+
+// Foto upload; tanpa session/cookie supaya bisa di-cache
+Route::get('/foto/{id}', MenuPhotoController::class)->whereNumber('id')->withoutMiddleware('web')->name('menu.photo');
 
 /* ===================== Kasir (dilindungi PIN) ===================== */
 Route::prefix('kasir')->name('kasir.')->group(function () {

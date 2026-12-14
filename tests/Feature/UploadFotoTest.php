@@ -7,7 +7,6 @@ use App\Models\MenuItem;
 use Database\Seeders\MenuSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
 class UploadFotoTest extends TestCase
@@ -35,10 +34,23 @@ class UploadFotoTest extends TestCase
 
         $image = MenuItem::where('slug', 'menu-uji-foto')->firstOrFail()->image;
 
-        $this->assertStringStartsWith('images/menu/menu-uji-foto-', $image);
-        $this->assertFileExists(public_path($image));
+        $this->assertStringStartsWith('foto/', $image);
+        $response = $this->get("/{$image}")->assertOk()->assertHeader('Content-Type', 'image/png');
+        $this->assertSame($png, $response->getContent());
 
-        File::delete(public_path($image)); // hapus file hasil tes
+        // ganti foto lalu hapus menu: tidak boleh ada foto yatim di database
+        $item = MenuItem::where('slug', 'menu-uji-foto')->firstOrFail();
+        $this->put("/kasir/menu/{$item->slug}", [
+            'category_id' => $item->category_id,
+            'name' => $item->name,
+            'base_price' => 10000,
+            'photo' => UploadedFile::fake()->createWithContent('baru.png', $png),
+        ])->assertRedirect('/kasir/menu');
+        $this->assertDatabaseCount('menu_photos', 1);
+        $this->get("/{$image}")->assertNotFound();
+
+        $this->delete("/kasir/menu/{$item->slug}");
+        $this->assertDatabaseCount('menu_photos', 0);
     }
 
     public function test_file_selain_gambar_ditolak(): void

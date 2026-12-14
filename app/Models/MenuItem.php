@@ -17,6 +17,17 @@ class MenuItem extends Model
         'base_price' => 'integer',
     ];
 
+    protected static function booted(): void
+    {
+        // Foto lama ikut dihapus saat diganti atau menunya dihapus
+        static::updated(function (self $item) {
+            if ($item->wasChanged('image')) {
+                MenuPhoto::deleteByPath($item->getOriginal('image'));
+            }
+        });
+        static::deleted(fn (self $item) => MenuPhoto::deleteByPath($item->image));
+    }
+
     public function getRouteKeyName(): string
     {
         return 'slug';

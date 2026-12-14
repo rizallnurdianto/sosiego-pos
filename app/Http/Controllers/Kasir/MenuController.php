@@ -7,6 +7,7 @@ use App\Http\Requests\StoreMenuItemRequest;
 use App\Http\Requests\UpdateMenuItemRequest;
 use App\Models\Category;
 use App\Models\MenuItem;
+use App\Models\MenuPhoto;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -118,14 +119,16 @@ class MenuController extends Controller
         return $data;
     }
 
-    /** Simpan foto ke public/images/menu dan kembalikan alamatnya. */
+    /** Simpan foto ke database dan kembalikan alamatnya. */
     private function storePhoto(Request $request): string
     {
         $file = $request->file('photo');
-        $name = (Str::slug($request->string('name')->toString()) ?: 'menu').'-'.time().'.'.$file->extension();
-        $file->move(public_path('images/menu'), $name);
+        $photo = MenuPhoto::create([
+            'mime' => $file->getMimeType(),
+            'data' => base64_encode($file->get()),
+        ]);
 
-        return "images/menu/{$name}";
+        return "foto/{$photo->id}";
     }
 
     /** Samakan grup & opsi di database dengan isian form: ubah yang ada, tambah yang baru, hapus yang hilang. */
