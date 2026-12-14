@@ -9,5 +9,5 @@ return [
     ],
 
     // Ganti gambar QRIS: taruh file (mis. qris.png) di folder public/ lalu ubah nilai ini.
-    'qris_image' => 'qris-placeholder.svg',
+    'qris_image' => 'QRIS-SosiegoMinuman.jpeg',
 ];
