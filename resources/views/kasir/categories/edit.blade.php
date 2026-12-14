@@ -14,23 +14,22 @@
                 @include('kasir.categories._form', ['submit' => 'Simpan perubahan'])
             </form>
 
-            {{-- DELETE: hanya bisa kalau kategori kosong, dan wajib centang konfirmasi --}}
+            {{-- DELETE: menu di dalamnya ikut terhapus, jadi wajib centang konfirmasi --}}
             <div class="sg-panel">
                 <div class="sg-panel-head"><h2>Hapus kategori</h2></div>
-                @if($category->items->isNotEmpty())
-                    <div class="sg-panel-body small text-muted-sg">
-                        Kategori ini masih punya {{ $category->items->count() }} menu, jadi belum bisa dihapus.
+                <form method="POST" action="{{ route('kasir.categories.destroy', $category) }}" class="sg-panel-body">
+                    @csrf @method('DELETE')
+                    @if($category->items->isNotEmpty())
+                        <p class="small text-danger">{{ $category->items->count() }} menu di kategori ini ikut terhapus permanen. Riwayat pesanan dan transaksi tetap tersimpan.</p>
+                    @endif
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="confirm-delete" required>
+                        <label class="form-check-label" for="confirm-delete">
+                            Saya yakin menghapus "{{ $category->name }}"{{ $category->items->isNotEmpty() ? ' beserta semua menunya' : '' }}
+                        </label>
                     </div>
-                @else
-                    <form method="POST" action="{{ route('kasir.categories.destroy', $category) }}" class="sg-panel-body">
-                        @csrf @method('DELETE')
-                        <div class="form-check mb-3">
-                            <input class="form-check-input" type="checkbox" id="confirm-delete" required>
-                            <label class="form-check-label" for="confirm-delete">Saya yakin menghapus "{{ $category->name }}"</label>
-                        </div>
-                        <button class="btn btn-outline-danger btn-sm">Hapus kategori</button>
-                    </form>
-                @endif
+                    <button class="btn btn-outline-danger btn-sm">Hapus kategori</button>
+                </form>
             </div>
         </div>
 
