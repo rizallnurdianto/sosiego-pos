@@ -49,7 +49,8 @@ class StoreMenuItemRequest extends FormRequest
             'name' => ['required', 'string', 'max:120'],
             'description' => ['nullable', 'string', 'max:200'],
             'base_price' => ['required', 'integer', 'min:0', 'max:10000000'],
-            'image' => ['nullable', 'string', 'max:255'],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'remove_photo' => ['boolean'],
             'is_available' => ['boolean'],
             'groups' => ['array', 'max:10'],
             'groups.*.id' => ['nullable', 'integer'],
@@ -69,6 +70,10 @@ class StoreMenuItemRequest extends FormRequest
         return [
             'groups.*.name.required' => 'Grup varian yang punya opsi wajib diberi nama.',
             'groups.*.options.required' => 'Setiap grup varian minimal punya 1 opsi.',
+            'photo.image' => 'Foto harus berupa gambar JPG, PNG, atau WEBP.',
+            'photo.mimes' => 'Foto harus berupa gambar JPG, PNG, atau WEBP.',
+            'photo.max' => 'Ukuran foto maksimal 2 MB.',
+            'photo.uploaded' => 'Foto gagal diunggah. Coba file yang lebih kecil.',
         ];
     }
 

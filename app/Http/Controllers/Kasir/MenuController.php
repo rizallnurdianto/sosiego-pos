@@ -100,14 +100,32 @@ class MenuController extends Controller
 
     private function fields(Request $request): array
     {
-        return [
+        $data = [
             'category_id' => $request->integer('category_id'),
             'name' => $request->string('name')->trim()->toString(),
             'description' => $request->filled('description') ? $request->string('description')->trim()->toString() : null,
             'base_price' => $request->integer('base_price'),
-            'image' => $request->filled('image') ? $request->string('image')->trim()->toString() : null,
             'is_available' => $request->boolean('is_available'),
         ];
+
+        // kolom foto hanya diubah kalau ada foto baru atau "Hapus foto" dicentang
+        if ($request->hasFile('photo')) {
+            $data['image'] = $this->storePhoto($request);
+        } elseif ($request->boolean('remove_photo')) {
+            $data['image'] = null;
+        }
+
+        return $data;
+    }
+
+    /** Simpan foto ke public/images/menu dan kembalikan alamatnya. */
+    private function storePhoto(Request $request): string
+    {
+        $file = $request->file('photo');
+        $name = (Str::slug($request->string('name')->toString()) ?: 'menu').'-'.time().'.'.$file->extension();
+        $file->move(public_path('images/menu'), $name);
+
+        return "images/menu/{$name}";
     }
 
     /** Samakan grup & opsi di database dengan isian form: ubah yang ada, tambah yang baru, hapus yang hilang. */
