@@ -61,6 +61,7 @@ Route::prefix('kasir')->name('kasir.')->group(function () {
 
         // Kelola menu
         Route::patch('/menu/{item}/ketersediaan', [KasirMenuController::class, 'toggleAvailability'])->name('menu.availability');
+        Route::get('/menu/api', [KasirMenuController::class, 'apiIndex'])->name('menu.api');
         Route::resource('menu', KasirMenuController::class)->except('show')->parameters(['menu' => 'item']);
 
         // Kelola kategori

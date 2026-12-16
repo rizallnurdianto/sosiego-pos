@@ -31,4 +31,12 @@ class KasirAksesTest extends TestCase
         $this->post('/kasir/login', ['pin' => '1234'])->assertRedirect('/kasir');
         $this->get('/kasir/menu')->assertOk()->assertSee('Americano');
     }
+
+    public function test_api_menu_butuh_login_dan_mengembalikan_json(): void
+    {
+        $this->get('/kasir/menu/api')->assertRedirect(route('kasir.login'));
+
+        $this->post('/kasir/login', ['pin' => '1234']);
+        $this->get('/kasir/menu/api')->assertOk()->assertJsonFragment(['name' => 'Americano']);
+    }
 }
