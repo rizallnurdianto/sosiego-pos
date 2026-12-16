@@ -98,6 +98,25 @@ class MenuController extends Controller
         return back()->with('success', "{$item->name} sekarang ".($item->is_available ? 'tersedia.' : 'ditandai habis.'));
     }
 
+    /** API: daftar menu dalam bentuk JSON (butuh login kasir). */
+    public function apiIndex(Request $request): \Illuminate\Http\JsonResponse
+    {
+    $keyword = trim((string) $request->query('q'));
+
+    $items = MenuItem::when($keyword !== '', fn ($q) => $q->where('name', 'like', "%{$keyword}%"))
+        ->orderBy('category_id')->orderBy('sort')
+        ->get()
+        ->map(fn ($item) => [
+            'id' => $item->id,
+            'name' => $item->name,
+            'price' => $item->base_price,
+            'is_available' => $item->is_available,
+            'image_url' => $item->image_url,
+        ]);
+
+    return response()->json(['data' => $items]);
+    }
+
     private function fields(Request $request): array
     {
         $data = [
