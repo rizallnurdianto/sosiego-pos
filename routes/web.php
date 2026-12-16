@@ -5,6 +5,8 @@ use App\Http\Controllers\MenuCatalogController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CustomerOrderController;
+use App\Http\Controllers\Api\MenuApiController;
+use App\Http\Controllers\Api\OrderApiController;
 
 /* ===================== Pembeli ===================== */
 Route::get('/', [MenuCatalogController::class, 'index'])->name('menu.index');
@@ -22,3 +24,8 @@ Route::get('/pesanan', [CustomerOrderController::class, 'index'])->name('orders.
 Route::post('/pesanan/cari', [CustomerOrderController::class, 'lookup'])->name('orders.lookup');
 Route::get('/pesanan/{order}', [CustomerOrderController::class, 'show'])->name('orders.show');
 Route::delete('/pesanan/{order}', [CustomerOrderController::class, 'forget'])->name('orders.forget');
+
+Route::prefix('api')->group(function () {
+    Route::get('/menu', [MenuApiController::class, 'index']);
+    Route::get('/pesanan/{code}', [OrderApiController::class, 'show']);
+});
