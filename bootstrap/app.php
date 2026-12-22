@@ -13,8 +13,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->alias(['kasir' => \App\Http\Middleware\KasirMiddleware::class]);
-        $middleware->alias(['kasir.api' => \App\Http\Middleware\KasirApiMiddleware::class]);
+        $middleware->alias([
+            'kasir' => \App\Http\Middleware\KasirMiddleware::class,
+            'kasir.api' => \App\Http\Middleware\KasirApiMiddleware::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
