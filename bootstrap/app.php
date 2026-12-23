@@ -13,7 +13,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->alias(['kasir' => \App\Http\Middleware\KasirMiddleware::class]);
+        $middleware->alias([
+            'kasir' => \App\Http\Middleware\KasirMiddleware::class,
+            'kasir.api' => \App\Http\Middleware\KasirApiMiddleware::class,
+        ]);
 
         // Di balik proxy Vercel: percayai header HTTPS agar URL asset tidak jadi http
         $middleware->trustProxies(at: '*');
